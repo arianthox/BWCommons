@@ -1,0 +1,87 @@
+package com.globant.brainwaves.commons.adapter.impl;
+
+
+import akka.Done;
+import akka.actor.CoordinatedShutdown;
+import akka.actor.typed.ActorSystem;
+import akka.actor.typed.javadsl.Behaviors;
+import akka.kafka.ProducerSettings;
+import akka.kafka.javadsl.Producer;
+import akka.stream.javadsl.Source;
+import com.globant.brainwaves.commons.adapter.KafkaProducer;
+import com.google.gson.Gson;
+import lombok.extern.java.Log;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+import org.apache.kafka.common.serialization.StringSerializer;
+import static akka.actor.typed.javadsl.Adapter.toClassic;
+
+import javax.annotation.PostConstruct;
+import javax.annotation.PreDestroy;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Consumer;
+
+@Component
+@Log
+@Profile("default")
+public class StreamKafkaProducer implements KafkaProducer {
+
+    private static transient ProducerSettings<String, String> kafkaProducerSettings;
+    private static transient ActorSystem<Void> system;
+
+    @Value("${spring.kafka.template.default-topic}")
+    private String topic;
+
+    @Value("${spring.kafka.bootstrap-servers}")
+    private String bootstrapServers;
+
+    private static final Gson gson=new Gson();
+
+    @PostConstruct
+    private void initialize(){
+
+        system = ActorSystem.create(Behaviors.empty(), "kafka-producer");
+        kafkaProducerSettings =
+                ProducerSettings.create(toClassic(system), new StringSerializer(), new StringSerializer())
+                        .withBootstrapServers(bootstrapServers);
+    }
+
+    private String toJson(Object obj) {
+
+        String json= gson.toJson(obj);
+        log.info("JSon OBJ:"+json);
+        return json;
+    }
+
+    @Override
+    public void send(final Object obj){
+        send(obj,done -> {
+            log.fine("Message sent to broker");
+        });
+    }
+
+    @Override
+    public void send(final Object obj, Consumer<? super Done> action){
+        CompletionStage<Done> completion =
+                Source.single(obj)
+                        .map(this::toJson) // : String
+                        .map(elem ->
+                                new ProducerRecord<String,String>(
+                                        topic, elem) // : Kafka ProducerRecord
+                        )
+                        .runWith(Producer.plainSink(kafkaProducerSettings), system);
+
+        completion.thenAcceptAsync(action);
+    }
+
+    @PreDestroy
+    private void destroy(){
+        CoordinatedShutdown cs = CoordinatedShutdown.get(system);
+        cs.run(CoordinatedShutdown.unknownReason());
+
+    }
+
+
+}
