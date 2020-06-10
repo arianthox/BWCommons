@@ -42,16 +42,14 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     private static transient ActorSystem<Void> system;
 
     @Value("${spring.kafka.template.default-topic}")
-    private String topic;
+    private transient String topic;
 
     @Value("${spring.kafka.bootstrap-servers}")
-    private String bootstrapServers;
+    private transient String bootstrapServers;
 
-    private static final Gson gson=new Gson();
+    private transient ConsumerSettings<String, String> kafkaConsumerSettings;
 
-    private ConsumerSettings<String, String> kafkaConsumerSettings;
-
-    private final OffsetStorage db;
+    private final transient OffsetStorage db;
 
     public StreamKafkaConsumer(OffsetStorage db) {
         this.db = db;
@@ -81,7 +79,6 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     }
 
     public void consume(Function<ConsumerRecord<String, String>,CompletionStage<Done>> process){
-        Materializer materializer = Materializer.matFromSystem(system);
         db.setProcessor(process);
         CompletionStage<Consumer.Control> controlCompletionStage =
                 db.loadOffset()
@@ -93,7 +90,10 @@ public class StreamKafkaConsumer implements KafkaConsumer {
                                                         new TopicPartition(topic, 0), fromOffset))
                                                 .mapAsync(1, process)
                                                 .to(Sink.ignore())
-                                                .run(materializer));
+                                                .run(system));
+        controlCompletionStage.whenComplete((control, throwable) -> {
+            log.log(Level.FINE,"Consume Completed");
+        });
     }
 
 

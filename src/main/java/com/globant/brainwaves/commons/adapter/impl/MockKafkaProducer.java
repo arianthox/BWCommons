@@ -28,4 +28,9 @@ public class MockKafkaProducer implements KafkaProducer {
         action.accept(Done.done());
     }
 
+    @Override
+    public void send(String topic, Object obj, Consumer<? super Done> action) {
+        action.accept(Done.done());
+    }
+
 }
