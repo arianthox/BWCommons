@@ -1,6 +1,7 @@
 package com.globant.brainwaves.commons.persistence.elastic.repository;
 
 import com.globant.brainwaves.commons.persistence.elastic.domain.BufferRawData;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.elasticsearch.repository.ElasticsearchRepository;
 import org.springframework.stereotype.Repository;
 
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
+@ConditionalOnProperty("spring.data.elasticsearch")
 public interface BufferRawPacketRepository extends ElasticsearchRepository<BufferRawData, String> {
 
     Optional<List<BufferRawData>> findAllByDeviceId(String deviceId);

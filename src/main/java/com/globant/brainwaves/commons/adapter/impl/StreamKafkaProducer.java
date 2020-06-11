@@ -13,6 +13,7 @@ import com.google.gson.Gson;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -26,6 +27,7 @@ import java.util.function.Consumer;
 @Component
 @Log
 @Profile({"default","standalone"})
+@ConditionalOnProperty(name="spring.kafka.template.default-topic")
 public class StreamKafkaProducer implements KafkaProducer {
 
     private static transient ProducerSettings<String, String> kafkaProducerSettings;

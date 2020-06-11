@@ -22,6 +22,7 @@ import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -36,6 +37,7 @@ import static akka.actor.typed.javadsl.Adapter.toClassic;
 @Component
 @Log
 @Profile("default")
+@ConditionalOnProperty(name="spring.kafka.template.default-topic")
 public class StreamKafkaConsumer implements KafkaConsumer {
 
     private static transient ProducerSettings<String, String> kafkaProducerSettings;
