@@ -1,24 +1,25 @@
 package com.globant.brainwaves.commons.model;
 
+import com.globant.brainwaves.commons.persistence.elastic.domain.BufferRawData;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
 import java.util.HashMap;
 
-/**
- * Created by root on 19.05.2017.
- */
-public class BlinkPacket implements Packet {
+
+@NoArgsConstructor
+@AllArgsConstructor
+@Data
+@EqualsAndHashCode(callSuper = false)
+public class BlinkPacket extends DataMapperModel<BlinkPacket> implements Packet {
+
     private int blinkStrength;
-
-    public void setBlinkStrength(int blinkStrength) {
-        this.blinkStrength = blinkStrength;
-    }
-
-    public int getStrength() {
-        return blinkStrength;
-    }
 
     @Override
     public String toString() {
-        return "Blink: " + getStrength();
+        return "Blink: " + getBlinkStrength();
     }
 
     @Override
