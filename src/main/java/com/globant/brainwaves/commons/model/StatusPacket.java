@@ -2,21 +2,22 @@ package com.globant.brainwaves.commons.model;
 
 
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-
 import java.util.HashMap;
 
-@NoArgsConstructor
-@AllArgsConstructor
-@Data
-@EqualsAndHashCode(callSuper = false)
-public class StatusPacket extends DataMapperModel<StatusPacket> implements Packet{
-
+/**
+ * Created by root on 19.05.2017.
+ */
+public class StatusPacket implements Packet{
     private String status;
     private int poorSignalLevel;
+
+    public int getPoorSignalLevel() {
+        return poorSignalLevel;
+    }
+
+    public String getStatus() {
+        return status;
+    }
 
     @Override
     public HashMap<String, Object> toHashMap() {
