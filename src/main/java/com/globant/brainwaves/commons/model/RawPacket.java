@@ -1,12 +1,15 @@
 package com.globant.brainwaves.commons.model;
 
-import java.util.HashMap;
+import lombok.*;
+
 import java.util.logging.Level;
 
-/**
- * Created by root on 19.05.2017.
- */
-public class RawPacket implements Packet {
+@Builder
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper=false)
+public class RawPacket extends ParentPacket<RawPacket>  implements Packet {
 
     private int rawEeg;
 
@@ -14,14 +17,4 @@ public class RawPacket implements Packet {
         return Level.FINEST;
     }
 
-    public int getRawEeg() {
-        return rawEeg;
-    }
-
-    @Override
-    public HashMap<String, Object> toHashMap() {
-        HashMap<String,Object> map = new HashMap<>();
-        map.put("rawEeg",this.rawEeg);
-        return map;
-    }
 }
