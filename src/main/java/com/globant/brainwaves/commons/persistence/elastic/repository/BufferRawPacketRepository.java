@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-@ConditionalOnProperty("spring.data.elasticsearch")
+@ConditionalOnProperty(value = "spring.data.elasticsearch.repositories.enabled",havingValue = "true")
 public interface BufferRawPacketRepository extends ElasticsearchRepository<BufferRawData, String> {
 
     Optional<List<BufferRawData>> findAllByDeviceId(String deviceId);
