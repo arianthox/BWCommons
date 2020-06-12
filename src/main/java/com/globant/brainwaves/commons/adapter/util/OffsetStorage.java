@@ -17,7 +17,7 @@ import java.util.logging.Level;
 public class OffsetStorage {
 
     @Setter
-    private Function<ConsumerRecord<String, String>, CompletionStage<Done>> processor;
+    private transient Function<ConsumerRecord<String, String>, CompletionStage<Done>> processor;
 
     public CompletionStage<Done> process(ConsumerRecord<String, String> record) {
         log.log(Level.INFO,"Receiving Message Offset: {0} Key: {1} Value: {2}", new Object[]{record.offset(),record.key(), record.value()});

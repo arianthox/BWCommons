@@ -8,25 +8,25 @@ import java.lang.reflect.Type;
 
 public class DataMapperModel<T> {
 
-    private static final ModelMapper modelMapper=new ModelMapper();
+    private static final ModelMapper modelMapper = new ModelMapper();
 
-    private Class<T> inferedClass;
+    private transient Class<T> inferredClass;
 
-    public Class<T> getGenericClass(){
-        if(inferedClass == null){
+    private Class<T> getGenericClass() {
+        if (inferredClass == null) {
             Type mySuperclass = getClass().getGenericSuperclass();
-            Type tType = ((ParameterizedType)mySuperclass).getActualTypeArguments()[0];
+            Type tType = ((ParameterizedType) mySuperclass).getActualTypeArguments()[0];
             String className = tType.toString().split(" ")[1];
             try {
-                inferedClass = (Class<T>) Class.forName(className);
+                inferredClass = (Class<T>) Class.forName(className);
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
             }
         }
-        return inferedClass;
+        return inferredClass;
     }
 
-    public T toData(){
-        return modelMapper.map(this,getGenericClass());
+    public T toData() {
+        return modelMapper.map(this, getGenericClass());
     }
 }

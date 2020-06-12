@@ -1,0 +1,15 @@
+package com.globant.brainwaves.commons.model;
+
+
+import lombok.*;
+
+@Builder
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper=false)
+public class EEGPowerPacket extends ParentPacket<EEGPowerPacket>  implements Packet {
+
+    private long delta, theta, lowAlpha, highAlpha, lowBeta, highBeta, lowGamma, highGamma;
+
+}

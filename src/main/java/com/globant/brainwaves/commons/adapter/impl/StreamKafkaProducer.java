@@ -13,6 +13,7 @@ import com.google.gson.Gson;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -25,17 +26,18 @@ import java.util.function.Consumer;
 
 @Component
 @Log
-@Profile("default")
+@Profile({"default","standalone"})
+@ConditionalOnProperty(name="spring.kafka.template.default-topic")
 public class StreamKafkaProducer implements KafkaProducer {
 
     private static transient ProducerSettings<String, String> kafkaProducerSettings;
     private static transient ActorSystem<Void> system;
 
     @Value("${spring.kafka.template.default-topic}")
-    private String topic;
+    private transient String topic;
 
     @Value("${spring.kafka.bootstrap-servers}")
-    private String bootstrapServers;
+    private transient String bootstrapServers;
 
     private static final Gson gson=new Gson();
 
@@ -49,9 +51,7 @@ public class StreamKafkaProducer implements KafkaProducer {
     }
 
     private String toJson(Object obj) {
-
         String json= gson.toJson(obj);
-        log.info("JSon OBJ:"+json);
         return json;
     }
 
@@ -64,12 +64,17 @@ public class StreamKafkaProducer implements KafkaProducer {
 
     @Override
     public void send(final Object obj, Consumer<? super Done> action){
+        send(topic,obj,action);
+    }
+
+    @Override
+    public void send(final String customTopic, Object obj, Consumer<? super Done> action) {
         CompletionStage<Done> completion =
                 Source.single(obj)
                         .map(this::toJson) // : String
                         .map(elem ->
                                 new ProducerRecord<String,String>(
-                                        topic, elem) // : Kafka ProducerRecord
+                                        customTopic, elem) // : Kafka ProducerRecord
                         )
                         .runWith(Producer.plainSink(kafkaProducerSettings), system);
 

@@ -13,6 +13,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.Locale;
 import java.util.logging.Level;
 
 import static com.auth0.jwt.algorithms.Algorithm.HMAC512;
@@ -27,7 +28,7 @@ public class APIKeyManager {
             keyGen.init(keyLen);
             SecretKey secretKey = keyGen.generateKey();
             byte[] encoded = secretKey.getEncoded();
-            return DatatypeConverter.printHexBinary(encoded).toLowerCase();
+            return DatatypeConverter.printHexBinary(encoded).toLowerCase(Locale.getDefault());
         } catch (NoSuchAlgorithmException ex) {
             throw new RuntimeException(ex.getMessage());
         }

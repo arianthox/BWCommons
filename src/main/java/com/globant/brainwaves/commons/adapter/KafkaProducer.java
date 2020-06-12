@@ -8,4 +8,6 @@ public interface KafkaProducer {
     void send(Object obj);
 
     void send(Object obj, Consumer<? super Done> action);
+
+    void send(String topic,Object obj, Consumer<? super Done> action);
 }
