@@ -10,17 +10,14 @@ import akka.kafka.ConsumerSettings;
 import akka.kafka.ProducerSettings;
 import akka.kafka.Subscriptions;
 import akka.kafka.javadsl.Consumer;
-import akka.stream.Materializer;
 import akka.stream.javadsl.Sink;
 import com.globant.brainwaves.commons.adapter.KafkaConsumer;
 import com.globant.brainwaves.commons.adapter.util.OffsetStorage;
-import com.google.gson.Gson;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
@@ -46,6 +43,9 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     @Value("${spring.kafka.template.default-topic}")
     private transient String topic;
 
+    @Value("${spring.kafka.consumer.group-id}")
+    private transient String groupId;
+
     @Value("${spring.kafka.bootstrap-servers}")
     private transient String bootstrapServers;
 
@@ -60,12 +60,11 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     @PostConstruct
     private void initialize(){
 
-        system = ActorSystem.create(Behaviors.empty(), "kafka-producer");
-
+        system = ActorSystem.create(Behaviors.empty(), "kafka-system");
         kafkaConsumerSettings =
                 ConsumerSettings.create(toClassic(system), new StringDeserializer(), new StringDeserializer())
                         .withBootstrapServers(bootstrapServers)
-                        .withGroupId(topic)
+                        .withGroupId(groupId)
                         .withProperty(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest")
                         .withProperty(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true")
                         .withProperty(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, "5000");
@@ -81,18 +80,29 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     }
 
     public void consume(Function<ConsumerRecord<String, String>,CompletionStage<Done>> process){
+        consume(topic,  process);
+    }
+
+    public void consume(String customTopic, Function<ConsumerRecord<String, String>,CompletionStage<Done>> process){
+        consume("default",topic,  process);
+    }
+
+    public void consume(String consumerId, String customTopic, Function<ConsumerRecord<String, String>,CompletionStage<Done>> process){
+
+
         db.setProcessor(process);
         CompletionStage<Consumer.Control> controlCompletionStage =
-                db.loadOffset()
+                db.loadOffset(consumerId,customTopic)
                         .thenApply(
-                                fromOffset ->
-                                        Consumer.plainSource(
+                                fromOffset ->{
+                                    log.log(Level.INFO,"Starting Offset:"+fromOffset);
+                                        return Consumer.plainSource(
                                                 kafkaConsumerSettings,
                                                 Subscriptions.assignmentWithOffset(
-                                                        new TopicPartition(topic, 0), fromOffset))
-                                                .mapAsync(1, process)
+                                                        new TopicPartition(customTopic, 0), fromOffset))
+                                                .mapAsync(1, db::process)
                                                 .to(Sink.ignore())
-                                                .run(system));
+                                                .run(system);});
         controlCompletionStage.whenComplete((control, throwable) -> {
             log.log(Level.FINE,"Consume Completed");
         });

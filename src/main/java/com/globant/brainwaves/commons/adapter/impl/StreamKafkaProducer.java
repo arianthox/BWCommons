@@ -44,7 +44,7 @@ public class StreamKafkaProducer implements KafkaProducer {
     @PostConstruct
     private void initialize(){
 
-        system = ActorSystem.create(Behaviors.empty(), "kafka-producer");
+        system = ActorSystem.create(Behaviors.empty(), "kafka-system");
         kafkaProducerSettings =
                 ProducerSettings.create(toClassic(system), new StringSerializer(), new StringSerializer())
                         .withBootstrapServers(bootstrapServers);

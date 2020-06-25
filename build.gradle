@@ -52,6 +52,7 @@ dependencies {
 
     implementation "org.springframework.boot:spring-boot-starter:${springVersion}"
     implementation "org.springframework.boot:spring-boot-starter-web:${springVersion}"
+    implementation "org.springframework.boot:spring-boot-starter-cache:${springVersion}"
     implementation "org.springframework.data:spring-data-jpa:${springVersion}"
     implementation "org.springframework.data:spring-data-elasticsearch:3.2.7.RELEASE"
     implementation "javax.persistence:javax.persistence-api:2.2"
