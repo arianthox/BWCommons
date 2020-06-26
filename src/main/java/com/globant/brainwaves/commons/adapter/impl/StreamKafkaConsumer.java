@@ -10,7 +10,6 @@ import akka.kafka.ConsumerSettings;
 import akka.kafka.ProducerSettings;
 import akka.kafka.Subscriptions;
 import akka.kafka.javadsl.Consumer;
-import akka.stream.javadsl.Sink;
 import com.globant.brainwaves.commons.adapter.KafkaConsumer;
 import com.globant.brainwaves.commons.adapter.util.OffsetStorage;
 import lombok.extern.java.Log;
@@ -34,7 +33,7 @@ import static akka.actor.typed.javadsl.Adapter.toClassic;
 @Component
 @Log
 @Profile("default")
-@ConditionalOnProperty(name="spring.kafka.template.default-topic")
+@ConditionalOnProperty(name = "spring.kafka.template.default-topic")
 public class StreamKafkaConsumer implements KafkaConsumer {
 
     private static transient ProducerSettings<String, String> kafkaProducerSettings;
@@ -58,7 +57,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     }
 
     @PostConstruct
-    private void initialize(){
+    private void initialize() {
 
         system = ActorSystem.create(Behaviors.empty(), "kafka-system");
         kafkaConsumerSettings =
@@ -72,46 +71,43 @@ public class StreamKafkaConsumer implements KafkaConsumer {
 
 
     @Override
-    public void consume(){
+    public void consume() {
         consume(param -> {
             log.info("Default Processor");
             return CompletableFuture.completedFuture(Done.getInstance());
         });
     }
 
-    public void consume(Function<ConsumerRecord<String, String>,CompletionStage<Done>> process){
-        consume(topic,  process);
+    public void consume(Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+        consume(topic, process);
     }
 
-    public void consume(String customTopic, Function<ConsumerRecord<String, String>,CompletionStage<Done>> process){
-        consume("default",topic,  process);
+    public void consume(String customTopic, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+        consume("default", topic, process);
     }
 
-    public void consume(String consumerId, String customTopic, Function<ConsumerRecord<String, String>,CompletionStage<Done>> process){
-
-
+    public void consume(String consumerId, String customTopic, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
         db.setProcessor(process);
-        CompletionStage<Consumer.Control> controlCompletionStage =
-                db.loadOffset(consumerId,customTopic)
+        CompletionStage<Object> controlCompletionStage =
+                db.loadOffset(consumerId, customTopic)
                         .thenApply(
-                                fromOffset ->{
-                                    log.log(Level.INFO,"Starting Offset:"+fromOffset);
-                                        return Consumer.plainSource(
-                                                kafkaConsumerSettings,
-                                                Subscriptions.assignmentWithOffset(
-                                                        new TopicPartition(customTopic, 0), fromOffset))
-                                                .mapAsync(1, db::process)
-                                                .to(Sink.ignore())
-                                                .run(system);});
+                                fromOffset -> {
+                                    log.log(Level.INFO, "Starting Offset:" + fromOffset);
+                                    return Consumer.plainSource(
+                                            kafkaConsumerSettings,
+                                            Subscriptions.assignmentWithOffset(
+                                                    new TopicPartition(customTopic, 0), fromOffset))
+                                            .mapAsync(1, db::process)
+                                            .run(system);
+                                });
         controlCompletionStage.whenComplete((control, throwable) -> {
-            log.log(Level.FINE,"Consume Completed");
+            log.log(Level.FINE, "Consume Completed");
         });
     }
 
 
-
     @PreDestroy
-    private void destroy(){
+    private void destroy() {
         CoordinatedShutdown cs = CoordinatedShutdown.get(system);
         cs.run(CoordinatedShutdown.unknownReason());
     }

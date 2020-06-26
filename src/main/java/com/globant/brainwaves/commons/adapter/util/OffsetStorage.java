@@ -2,8 +2,8 @@ package com.globant.brainwaves.commons.adapter.util;
 
 import akka.Done;
 import akka.japi.function.Function;
-import com.globant.brainwaves.commons.persistence.elastic.domain.OffsetData;
-import com.globant.brainwaves.commons.persistence.elastic.repository.OffsetRepository;
+import com.globant.brainwaves.commons.persistence.cache.domain.OffsetData;
+import com.globant.brainwaves.commons.persistence.cache.repository.OffsetRepository;
 import lombok.Setter;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
