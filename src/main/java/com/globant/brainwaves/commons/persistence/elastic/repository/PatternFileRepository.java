@@ -16,7 +16,7 @@ public interface PatternFileRepository extends ElasticsearchRepository<PatternFi
 
     Optional<PatternFileData> findByName(String name);
 
-    void deleteById(String id);
+    void deleteByName(String name);
 
 
 }
