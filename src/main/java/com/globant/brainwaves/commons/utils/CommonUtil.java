@@ -4,6 +4,8 @@ import com.globant.brainwaves.commons.model.WavePacket;
 import lombok.experimental.UtilityClass;
 import lombok.extern.java.Log;
 
+import java.util.Locale;
+
 @Log
 @UtilityClass
 public class CommonUtil {
@@ -14,6 +16,6 @@ public class CommonUtil {
         return String.join("-", packetClass.getSimpleName().split("(?=\\p{Upper})"));
     }
     public String formatTopicName(String name){
-        return String.join("-",name.toLowerCase().replace("-","_").split("(?=\\p{Upper})"));
+        return String.join("-",name.toLowerCase(Locale.getDefault()).replace("-","_").split("(?=\\p{Upper})"));
     }
 }

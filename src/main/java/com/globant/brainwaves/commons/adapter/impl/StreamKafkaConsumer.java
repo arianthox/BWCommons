@@ -80,15 +80,15 @@ public class StreamKafkaConsumer implements KafkaConsumer {
         });
     }
 
-    public void consume(Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+    public void consume(final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
         consume(TopicID.DEFAULT, process);
     }
 
-    public void consume(TopicID topicId, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+    public void consume(final TopicID topicId, final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
         consume(ConsumerID.DEFAULT, topicId, process);
     }
 
-    public void consume(ConsumerID consumerId, TopicID topicId, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+    public void consume(final ConsumerID consumerId, final TopicID topicId, final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
         db.setProcessor(process);
         CompletionStage<Object> controlCompletionStage =
                 db.loadOffset(consumerId.name(), topicId.toString())
