@@ -5,6 +5,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface OffsetRepository extends CrudRepository<OffsetData, String> {
-    OffsetData findFirstByConsumerIdAndTopic(String consumerId,String topic);
+public interface OffsetRepository extends CrudRepository<OffsetData, Long> {
+
+
 }

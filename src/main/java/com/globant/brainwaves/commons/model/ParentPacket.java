@@ -15,4 +15,5 @@ public class ParentPacket<T> extends DataMapperModel<T> implements Packet{
     public Level getLogLevel(){
         return Level.INFO;
     }
+
 }

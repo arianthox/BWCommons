@@ -12,6 +12,8 @@ import akka.kafka.Subscriptions;
 import akka.kafka.javadsl.Consumer;
 import com.globant.brainwaves.commons.adapter.KafkaConsumer;
 import com.globant.brainwaves.commons.adapter.util.OffsetStorage;
+import com.globant.brainwaves.commons.model.ConsumerID;
+import com.globant.brainwaves.commons.model.TopicID;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -79,24 +81,24 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     }
 
     public void consume(Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
-        consume(topic, process);
+        consume(TopicID.DEFAULT, process);
     }
 
-    public void consume(String customTopic, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
-        consume("default", topic, process);
+    public void consume(TopicID topicId, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+        consume(ConsumerID.DEFAULT, topicId, process);
     }
 
-    public void consume(String consumerId, String customTopic, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+    public void consume(ConsumerID consumerId, TopicID topicId, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
         db.setProcessor(process);
         CompletionStage<Object> controlCompletionStage =
-                db.loadOffset(consumerId, customTopic)
+                db.loadOffset(consumerId.name(), topicId.toString())
                         .thenApply(
                                 fromOffset -> {
                                     log.log(Level.INFO, "Starting Offset:" + fromOffset);
                                     return Consumer.plainSource(
                                             kafkaConsumerSettings,
                                             Subscriptions.assignmentWithOffset(
-                                                    new TopicPartition(customTopic, 0), fromOffset))
+                                                    new TopicPartition(topicId.toString(), 0), fromOffset))
                                             .mapAsync(1, db::process)
                                             .run(system);
                                 });

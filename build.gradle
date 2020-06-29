@@ -53,7 +53,6 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter:${springVersion}"
     implementation "org.springframework.boot:spring-boot-starter-web:${springVersion}"
     implementation "org.springframework.boot:spring-boot-starter-cache:${springVersion}"
-    implementation "org.springframework.data:spring-data-jpa:${springVersion}"
     implementation "org.springframework.data:spring-data-elasticsearch:3.2.7.RELEASE"
     implementation "javax.persistence:javax.persistence-api:2.2"
     implementation "com.typesafe.akka:akka-stream-kafka_2.13:${AlpakkaKafkaVersion}"
@@ -67,6 +66,11 @@ dependencies {
     implementation "com.auth0:java-jwt:3.10.2"
     implementation 'javax.xml.bind:jaxb-api:2.3.0'
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
+
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa:${springVersion}"){
+        exclude group: "org.apache.tomcat", module: "tomcat-jdbc"
+    }
+    runtimeOnly 'com.h2database:h2'
 
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
 

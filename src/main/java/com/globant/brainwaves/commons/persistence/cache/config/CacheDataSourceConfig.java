@@ -30,13 +30,14 @@ public class CacheDataSourceConfig {
         HashMap<String, Object> properties = new HashMap<>();
         properties.put("hibernate.dialect",
                 "org.hibernate.dialect.H2Dialect");
+        properties.put("hibernate.hbm2ddl.auto", "update");
         em.setJpaPropertyMap(properties);
         return em;
     }
 
 
     @Bean
-    public PlatformTransactionManager cacheTransactionManager() {
+    public PlatformTransactionManager transactionManager() {
 
         JpaTransactionManager transactionManager
                 = new JpaTransactionManager();

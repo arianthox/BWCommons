@@ -6,9 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.kafka.common.utils.Crc32;
 
-
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
+import javax.persistence.Table;
 import java.io.Serializable;
 
 @Builder
@@ -16,18 +17,23 @@ import java.io.Serializable;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@Table
 public class OffsetData implements Serializable {
 
     private static final long serialVersionUID = 2020128099084761252L;
 
     @Id
-    private long offsetKey;
+    @Column
+    private Long id;
 
+    @Column
     private String consumerId;
 
+    @Column
     private String topic;
 
-    private Long offset;
+    @Column
+    private Long value;
 
     public static OffsetDataBuilder builder() {
         return new OffsetDataBuilder(){
@@ -41,7 +47,7 @@ public class OffsetData implements Serializable {
 
     public static class OffsetDataBuilder  {
         void prebuild(){
-            offsetKey = Crc32.crc32(String.format("%s%s", this.consumerId, this.topic).getBytes());
+            id = Crc32.crc32(String.format("%s%s", this.consumerId, this.topic).getBytes());
         }
     }
 

@@ -41,8 +41,9 @@ public class OffsetStorage {
                 log.log(Level.FINE, "Persisting Offset {0} for Topic {1}", new Object[]{record.offset(), record.topic()});
                 currentOffset.save(OffsetData.builder()
                         .topic(record.topic())
-                        .offset(record.offset())
-                        .consumerId(consumerId).build());
+                        .value(record.offset())
+                        .consumerId(consumerId)
+                        .build());
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -54,9 +55,9 @@ public class OffsetStorage {
     public CompletionStage<Long> loadOffset(String consumerId,String topic) {
         this.consumerId = consumerId;
         return CompletableFuture.completedFuture(
-                Optional.ofNullable(currentOffset.findFirstByConsumerIdAndTopic(consumerId,topic))
-                        .orElseGet(() -> OffsetData.builder().offset(0L).build())
-                        .getOffset());
+                currentOffset.findById(OffsetData.builder().consumerId(consumerId).topic(topic).build().getId())
+                        .orElseGet(() -> OffsetData.builder().value(0L).build())
+                        .getValue());
     }
 
 

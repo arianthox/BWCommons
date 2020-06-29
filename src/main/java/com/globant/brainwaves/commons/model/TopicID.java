@@ -1,0 +1,26 @@
+package com.globant.brainwaves.commons.model;
+
+import com.globant.brainwaves.commons.utils.CommonUtil;
+
+public enum TopicID {
+    DEFAULT("default"),
+    CHANNEL("%s-channel"),
+    THINK_GEAR_READER();
+
+    private String topic;
+    TopicID(String prefix){
+        this.topic = prefix;
+    }
+    TopicID(){
+        this.topic= CommonUtil.formatTopicName(this.name());
+    }
+    public TopicID from(Class<? extends Packet> packetClass){
+        this.topic = String.format(topic, CommonUtil.getTopicName(packetClass));
+        return this;
+    }
+
+    @Override
+    public String toString() {
+        return this.topic;
+    }
+}
