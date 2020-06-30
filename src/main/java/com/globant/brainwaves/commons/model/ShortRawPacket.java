@@ -12,7 +12,7 @@ import java.util.logging.Level;
 @AllArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper=false)
-public class ShortRawPacket extends ParentPacket<ShortRawPacket>  implements Packet {
+public class ShortRawPacket extends ParentPacket<ShortRawPacket,ShortRawPacket>  implements Packet {
 
     private List<Short> raw;
 

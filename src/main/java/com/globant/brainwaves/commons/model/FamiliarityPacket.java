@@ -7,7 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper=false)
-public class FamiliarityPacket extends ParentPacket<FamiliarityPacket>  implements Packet{
+public class FamiliarityPacket extends ParentPacket<FamiliarityPacket,FamiliarityPacket>  implements Packet{
 
     private double familiarity;
 

@@ -8,7 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper=false)
-public class EEGPowerPacket extends ParentPacket<EEGPowerPacket>  implements Packet {
+public class EEGPowerPacket extends ParentPacket<EEGPowerPacket,EEGPowerPacket>  implements Packet {
 
     private long delta, theta, lowAlpha, highAlpha, lowBeta, highBeta, lowGamma, highGamma;
 
