@@ -9,7 +9,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper=false)
-public class StatusPacket extends ParentPacket<StatusPacket>  implements Packet{
+public class StatusPacket extends ParentPacket<StatusPacket,StatusPacket>  implements Packet{
 
     private String status;
     private int poorSignalLevel;

@@ -9,7 +9,7 @@ import java.util.logging.Level;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper=false)
-public class RawPacket extends ParentPacket<RawPacket>  implements Packet {
+public class RawPacket extends ParentPacket<RawPacket,RawPacket>  implements Packet {
 
     private int rawEeg;
 

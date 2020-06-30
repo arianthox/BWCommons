@@ -7,7 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper=false)
-public class MentalEffortPacket extends ParentPacket<MentalEffortPacket>  implements Packet{
+public class MentalEffortPacket extends ParentPacket<MentalEffortPacket,MentalEffortPacket>  implements Packet{
 
     private double mentalEffort;
 

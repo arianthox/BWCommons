@@ -9,7 +9,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper=false)
-public class ESensePacket extends ParentPacket<ESensePacket> implements Packet {
+public class ESensePacket extends ParentPacket<ESensePacket,ESensePacket> implements Packet {
 
     private int attention;
     private int meditation;

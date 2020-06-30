@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper=false)
-public class BlinkPacket extends ParentPacket<BlinkPacket> implements Packet {
+public class BlinkPacket extends ParentPacket<BlinkPacket,BlinkPacket> implements Packet {
 
     private int blinkStrength;
 

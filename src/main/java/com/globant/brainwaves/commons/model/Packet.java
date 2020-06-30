@@ -1,12 +1,7 @@
 package com.globant.brainwaves.commons.model;
 
-import lombok.extern.java.Log;
-
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Objects;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.logging.Level;
 import java.util.stream.Stream;
 
@@ -18,6 +13,8 @@ import static io.vavr.Predicates.is;
 public interface Packet {
 
     Level getLogLevel();
+
+    WavePacket.WavePacketBuilder<? extends Packet> toWave();
 
 
     default HashMap<String, Object> toHashMap() {

@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Data
 @EqualsAndHashCode(callSuper=false)
-public class BufferRawPacket extends ParentPacket<BufferRawData>  implements Packet {
+public class BufferRawPacket extends ParentPacket<BufferRawData,BufferRawPacket>  implements Packet {
 
     public int[] bufferRawEeg;
 
