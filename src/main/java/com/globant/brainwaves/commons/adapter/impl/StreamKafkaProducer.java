@@ -41,7 +41,11 @@ public class StreamKafkaProducer implements KafkaProducer {
     @Value("${spring.kafka.bootstrap-servers}")
     private transient String bootstrapServers;
 
-    private static final Gson gson=new Gson();
+    private final Gson gson;
+
+    public StreamKafkaProducer(Gson gson) {
+        this.gson = gson;
+    }
 
     @PostConstruct
     private void initialize(){
