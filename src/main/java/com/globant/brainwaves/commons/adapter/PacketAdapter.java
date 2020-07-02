@@ -1,10 +1,11 @@
 package com.globant.brainwaves.commons.adapter;
 
+import com.globant.brainwaves.commons.model.Packet;
 import com.google.gson.*;
 
 import java.lang.reflect.Type;
 
-public class PacketAdapter<T> implements JsonSerializer<T>, JsonDeserializer {
+public class PacketAdapter<T extends Packet> implements JsonSerializer<T>, JsonDeserializer<T> {
 
     private static final String CLASSNAME = "CLASSNAME";
     private static final String DATA = "DATA";

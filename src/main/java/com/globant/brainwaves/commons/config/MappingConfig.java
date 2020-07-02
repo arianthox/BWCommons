@@ -21,7 +21,7 @@ public class MappingConfig {
     @Bean
     public Gson gson(){
         GsonBuilder builder = new GsonBuilder();
-        builder.registerTypeAdapter(Packet.class, new PacketAdapter<>());
+        builder.registerTypeAdapter(Packet.class, new PacketAdapter());
         return builder.create();
     }
 }

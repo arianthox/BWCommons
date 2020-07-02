@@ -18,7 +18,7 @@ public class ParentPacket<T,R extends Packet> extends DataMapperModel<T> impleme
 
     @Override
     public WavePacket.WavePacketBuilder<R> toWave(){
-        return WavePacket.<R>builder();
+        return WavePacket.<R>builder().packet((R) this);
     }
 
 }

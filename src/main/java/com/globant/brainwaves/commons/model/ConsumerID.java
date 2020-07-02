@@ -5,6 +5,7 @@ public enum ConsumerID{
     CORE_ENGINE,
     BW_MATCHER,
     THINK_GEAR,
+    THINK_GEAR_FX,
     ;
 
 
