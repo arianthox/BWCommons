@@ -1,7 +1,7 @@
 package com.globant.brainwaves.commons.config;
 
-import com.globant.brainwaves.commons.adapter.PacketAdapter;
 import com.globant.brainwaves.commons.model.Packet;
+import com.globant.brainwaves.commons.adapter.PacketAdapter;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import org.modelmapper.ModelMapper;
