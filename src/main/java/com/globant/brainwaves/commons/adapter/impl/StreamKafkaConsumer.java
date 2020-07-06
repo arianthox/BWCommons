@@ -99,7 +99,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
                                             kafkaConsumerSettings,
                                             Subscriptions.assignmentWithOffset(
                                                     new TopicPartition(topicId.toString(), 0), fromOffset))
-                                            .mapAsync(1, db::process)
+                                            .map(db::process)
                                             .run(system);
                                 });
         controlCompletionStage.whenComplete((control, throwable) -> {
