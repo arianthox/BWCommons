@@ -57,15 +57,12 @@ public class StreamKafkaProducer implements KafkaProducer {
     }
 
     private String toJson(Object obj) {
-        String json= gson.toJson(obj);
-        return json;
+        return gson.toJson(obj);
     }
 
     @Override
     public void send(final Object obj){
-        send(obj,done -> {
-            log.fine("Message sent to broker");
-        });
+        send(obj,done -> log.fine("Message sent to broker"));
     }
 
     @Override
@@ -75,16 +72,7 @@ public class StreamKafkaProducer implements KafkaProducer {
 
     @Override
     public void send(TopicID topicId, Object obj, Consumer<? super Done> action) {
-        CompletionStage<Done> completion =
-                Source.single(obj)
-                        .map(this::toJson) // : String
-                        .map(elem ->
-                                new ProducerRecord<String,String>(
-                                        topicId.toString(), elem) // : Kafka ProducerRecord
-                        )
-                        .runWith(Producer.plainSink(kafkaProducerSettings), system);
-
-        completion.thenAcceptAsync(action);
+        send(topicId,toJson(obj),action);
     }
 
     @Override
@@ -96,7 +84,6 @@ public class StreamKafkaProducer implements KafkaProducer {
                                         topicId.toString(), elem) // : Kafka ProducerRecord
                         )
                         .runWith(Producer.plainSink(kafkaProducerSettings), system);
-
         completion.thenAcceptAsync(action);
     }
 

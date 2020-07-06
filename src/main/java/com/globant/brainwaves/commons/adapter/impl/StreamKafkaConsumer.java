@@ -61,14 +61,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     @PostConstruct
     private void initialize() {
 
-        system = ActorSystem.create(Behaviors.empty(), "kafka-system");
-        kafkaConsumerSettings =
-                ConsumerSettings.create(toClassic(system), new StringDeserializer(), new StringDeserializer())
-                        .withBootstrapServers(bootstrapServers)
-                        .withGroupId(groupId)
-                        .withProperty(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest")
-                        .withProperty(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true")
-                        .withProperty(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, "5000");
+
     }
 
 
@@ -89,6 +82,17 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     }
 
     public void consume(final ConsumerID consumerId, final TopicID topicId, final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+
+        system = ActorSystem.create(Behaviors.empty(), "kafka-system-"+consumerId.toString());
+
+        kafkaConsumerSettings =
+                ConsumerSettings.create(toClassic(system), new StringDeserializer(), new StringDeserializer())
+                        .withBootstrapServers(bootstrapServers)
+                        .withGroupId(groupId)
+                        .withProperty(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest")
+                        .withProperty(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true")
+                        .withProperty(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, "5000");
+
         db.setProcessor(process);
         CompletionStage<Object> controlCompletionStage =
                 db.loadOffset(consumerId.name(), topicId.toString())
@@ -102,9 +106,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
                                             .map(db::process)
                                             .run(system);
                                 });
-        controlCompletionStage.whenComplete((control, throwable) -> {
-            log.log(Level.FINE, "Consume Completed");
-        });
+        controlCompletionStage.whenComplete((control, throwable) -> log.log(Level.FINE, "Consume Completed"));
     }
 
 
