@@ -12,10 +12,10 @@ public enum TopicID {
         this.topic = prefix;
     }
     TopicID(){
-        this.topic= CommonUtil.formatTopicName(this.name());
+        this.topic= CommonUtil.formatTopicName(this.name().toLowerCase());
     }
     public TopicID from(Class<? extends Packet> packetClass){
-        this.topic = String.format(topic, CommonUtil.getTopicName(packetClass));
+        this.topic = CommonUtil.formatTopicName(String.format(topic, CommonUtil.getTopicName(packetClass)));
         return this;
     }
 
