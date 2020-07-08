@@ -4,7 +4,7 @@ import com.globant.brainwaves.commons.utils.CommonUtil;
 
 public enum TopicID {
     DEFAULT("default"),
-    CHANNEL("%s-channel"),
+    CHANNEL("%s_channel"),
     THINK_GEAR_READER();
 
     private String topic;
