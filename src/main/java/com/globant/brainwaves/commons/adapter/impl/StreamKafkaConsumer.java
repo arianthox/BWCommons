@@ -83,7 +83,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
 
     public void consume(final ConsumerID consumerId, final TopicID topicId, final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
 
-        system = ActorSystem.create(Behaviors.empty(), "kafka-system-"+consumerId.toString());
+        system = ActorSystem.create(Behaviors.empty(), "kafka-system-consumer");
 
         kafkaConsumerSettings =
                 ConsumerSettings.create(toClassic(system), new StringDeserializer(), new StringDeserializer())

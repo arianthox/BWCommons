@@ -18,10 +18,10 @@ public class CommonUtil {
         return getTopicName(wavePacket.getPacket().getClass());
     }
     public String getTopicName(Class packetClass){
-        return String.join("-", packetClass.getSimpleName().split("(?=\\p{Upper})"));
+        return formatTopicName(packetClass.getSimpleName());
     }
     public String formatTopicName(String name){
-        return String.join("-",name.toLowerCase(Locale.getDefault()).replace("-","_").split("(?=\\p{Upper})"));
+        return String.join("-",String.join("-", name.split("(?=\\p{Upper})")).toLowerCase(Locale.getDefault()).replace("-","_").split("(?=\\p{Upper})"));
     }
 
     public final static Function<Throwable, Supervision.Directive> decider =

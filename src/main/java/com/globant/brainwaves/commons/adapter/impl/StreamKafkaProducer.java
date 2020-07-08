@@ -6,11 +6,10 @@ import akka.actor.CoordinatedShutdown;
 import akka.actor.typed.ActorSystem;
 import akka.actor.typed.javadsl.Behaviors;
 import akka.kafka.ProducerSettings;
-import akka.kafka.javadsl.Producer;
-import akka.stream.javadsl.Source;
 import com.globant.brainwaves.commons.adapter.KafkaProducer;
 import com.globant.brainwaves.commons.model.TopicID;
 import com.google.gson.Gson;
+import com.typesafe.config.Config;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
@@ -21,10 +20,7 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
-import java.util.concurrent.CompletionStage;
 import java.util.function.Consumer;
-
-import static akka.actor.typed.javadsl.Adapter.toClassic;
 
 @Component
 @Log
@@ -34,6 +30,7 @@ public class StreamKafkaProducer implements KafkaProducer {
 
     private static transient ProducerSettings<String, String> kafkaProducerSettings;
     private static transient ActorSystem<Void> system;
+    private static transient org.apache.kafka.clients.producer.Producer<String, String> kafkaProducer;
 
     @Value("${spring.kafka.template.default-topic}")
     private transient String topic;
@@ -50,10 +47,14 @@ public class StreamKafkaProducer implements KafkaProducer {
     @PostConstruct
     private void initialize(){
 
-        system = ActorSystem.create(Behaviors.empty(), "kafka-system");
+        system = ActorSystem.create(Behaviors.empty(), "kafka-system-producer");
+
+        final Config config = system.settings().config().getConfig("akka.kafka.producer");
         kafkaProducerSettings =
-                ProducerSettings.create(toClassic(system), new StringSerializer(), new StringSerializer())
+                ProducerSettings.create(config, new StringSerializer(), new StringSerializer())
                         .withBootstrapServers(bootstrapServers);
+        kafkaProducer =
+                kafkaProducerSettings.createKafkaProducer();
     }
 
     private String toJson(Object obj) {
@@ -67,24 +68,18 @@ public class StreamKafkaProducer implements KafkaProducer {
 
     @Override
     public void send(final Object obj, Consumer<? super Done> action){
-            send(TopicID.DEFAULT,obj,action);
+            send(TopicID.DEFAULT.toString(),obj,action);
     }
 
     @Override
-    public void send(TopicID topicId, Object obj, Consumer<? super Done> action) {
+    public void send(String topicId, Object obj, Consumer<? super Done> action) {
         send(topicId,toJson(obj),action);
     }
 
     @Override
-    public void send(TopicID topicId, String str, Consumer<? super Done> action) {
-        CompletionStage<Done> completion =
-                Source.single(str)
-                        .map(elem ->
-                                new ProducerRecord<String,String>(
-                                        topicId.toString(), elem) // : Kafka ProducerRecord
-                        )
-                        .runWith(Producer.plainSink(kafkaProducerSettings), system);
-        completion.thenAcceptAsync(action);
+    public void send(String topicId, String str, Consumer<? super Done> action) {
+        kafkaProducer.send(new ProducerRecord<>(
+                topicId, str),(metadata, exception) -> action.accept(Done.done()));
     }
 
     @PreDestroy
