@@ -13,4 +13,12 @@ public interface KafkaConsumer {
     void consume(Function<ConsumerRecord<String, String>, CompletionStage<Done>> process);
     void consume(TopicID topicId,Function<ConsumerRecord<String, String>, CompletionStage<Done>> process);
     void consume(ConsumerID consumerId, TopicID topicId, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process);
+    void pause();
+    void resume();
+    Status getStatus();
+
+    enum  Status{
+        STOPPED,
+        RUNNING;
+    }
 }

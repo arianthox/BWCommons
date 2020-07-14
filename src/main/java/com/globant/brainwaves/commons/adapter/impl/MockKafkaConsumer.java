@@ -38,4 +38,20 @@ public class MockKafkaConsumer implements KafkaConsumer {
 
     }
 
+    @Override
+    public void pause() {
+
+    }
+
+    @Override
+    public void resume() {
+
+    }
+
+    @Override
+    public Status getStatus() {
+        return Status.STOPPED;
+    }
+
+
 }

@@ -52,7 +52,17 @@ public class StreamKafkaConsumer implements KafkaConsumer {
 
     private transient ConsumerSettings<String, String> kafkaConsumerSettings;
 
+    private transient CompletionStage<Object> control;
+
     private final transient OffsetStorage db;
+
+    private static Status status=Status.STOPPED;
+
+    private transient ConsumerID consumerId;
+    private transient TopicID topicId;
+    private transient Function<ConsumerRecord<String, String>, CompletionStage<Done>> process;
+
+
 
     public StreamKafkaConsumer(OffsetStorage db) {
         this.db = db;
@@ -82,6 +92,9 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     }
 
     public void consume(final ConsumerID consumerId, final TopicID topicId, final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+        this.consumerId =consumerId;
+        this.topicId= topicId;
+        this.process = process;
 
         system = ActorSystem.create(Behaviors.empty(), "kafka-system-consumer");
 
@@ -94,19 +107,37 @@ public class StreamKafkaConsumer implements KafkaConsumer {
                         .withProperty(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, "5000");
 
         db.setProcessor(process);
-        CompletionStage<Object> controlCompletionStage =
-                db.loadOffset(consumerId.name(), topicId.toString())
-                        .thenApply(
-                                fromOffset -> {
-                                    log.log(Level.INFO, "Starting Offset:" + fromOffset);
-                                    return Consumer.plainSource(
-                                            kafkaConsumerSettings,
-                                            Subscriptions.assignmentWithOffset(
-                                                    new TopicPartition(topicId.toString(), 0), fromOffset))
-                                            .map(db::process)
-                                            .run(system);
-                                });
-        controlCompletionStage.whenComplete((control, throwable) -> log.log(Level.FINE, "Consume Completed"));
+
+
+        control = db.loadOffset(consumerId.name(), topicId.toString())
+                .thenApply(
+                        fromOffset -> {
+                            log.log(Level.INFO, "Starting Offset:" + fromOffset);
+                            return Consumer.plainSource(
+                                    kafkaConsumerSettings,
+                                    Subscriptions.assignmentWithOffset(
+                                            new TopicPartition(topicId.toString(), 0), fromOffset))
+                                    .map(db::process)
+                                    .run(system);
+                        });
+        status= Status.RUNNING;
+        control.whenComplete((control, throwable) -> log.log(Level.FINE, "Consume Completed"));
+
+    }
+
+    public void pause(){
+        if(control!=null) {
+            control.thenAccept(c -> destroy());
+        }
+    }
+
+    @Override
+    public void resume() {
+        consume(this.consumerId,this.topicId,this.process);
+    }
+
+    public Status getStatus(){
+        return status;
     }
 
 
@@ -114,7 +145,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     private void destroy() {
         CoordinatedShutdown cs = CoordinatedShutdown.get(system);
         cs.run(CoordinatedShutdown.unknownReason());
+        status= Status.STOPPED;
     }
-
 
 }
