@@ -7,6 +7,7 @@ import com.globant.brainwaves.commons.persistence.cache.repository.OffsetReposit
 import lombok.Setter;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -16,6 +17,7 @@ import java.util.logging.Level;
 
 @Log
 @Component
+@Scope("prototype")
 public class OffsetStorage {
 
     @Setter
