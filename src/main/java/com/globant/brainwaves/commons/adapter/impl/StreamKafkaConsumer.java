@@ -22,6 +22,7 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
@@ -33,6 +34,7 @@ import java.util.logging.Level;
 import static akka.actor.typed.javadsl.Adapter.toClassic;
 
 @Component
+@Scope("prototype")
 @Log
 @Profile("default")
 @ConditionalOnProperty(name = "spring.kafka.template.default-topic")
