@@ -17,7 +17,6 @@ import com.globant.brainwaves.commons.model.TopicID;
 import lombok.extern.java.Log;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -58,12 +57,10 @@ public class StreamKafkaConsumer implements KafkaConsumer {
 
     private final transient OffsetStorage db;
 
-    private static Status status=Status.STOPPED;
+    private static Status status = Status.STOPPED;
 
     private transient ConsumerID consumerId;
-    private transient TopicID topicId;
-    private transient Function<ConsumerRecord<String, String>, CompletionStage<Done>> process;
-
+    private transient TopicID[] topicId;
 
 
     public StreamKafkaConsumer(OffsetStorage db) {
@@ -72,10 +69,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
 
     @PostConstruct
     private void initialize() {
-
-
     }
-
 
     @Override
     public void consume() {
@@ -86,17 +80,17 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     }
 
     public void consume(final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
-        consume(TopicID.DEFAULT, process);
+        TopicID.DEFAULT.setConsumerProcess(process);
+        consume(TopicID.DEFAULT);
     }
 
-    public void consume(final TopicID topicId, final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
-        consume(ConsumerID.DEFAULT, topicId, process);
+    public void consume(final TopicID topicId) {
+        consume(ConsumerID.DEFAULT, topicId);
     }
 
-    public void consume(final ConsumerID consumerId, final TopicID topicId, final Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
-        this.consumerId =consumerId;
-        this.topicId= topicId;
-        this.process = process;
+    public void consume(final ConsumerID consumerId, final TopicID... topicId) {
+        this.consumerId = consumerId;
+        this.topicId = topicId;
 
         system = ActorSystem.create(Behaviors.empty(), "kafka-system-consumer");
 
@@ -108,37 +102,34 @@ public class StreamKafkaConsumer implements KafkaConsumer {
                         .withProperty(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, "true")
                         .withProperty(ConsumerConfig.AUTO_COMMIT_INTERVAL_MS_CONFIG, "5000");
 
-        db.setProcessor(process);
 
-
-        control = db.loadOffset(consumerId.name(), topicId.toString())
+        control = db.loadOffset(consumerId.name(), topicId)
                 .thenApply(
                         fromOffset -> {
                             log.log(Level.INFO, "Starting Offset:" + fromOffset);
                             return Consumer.plainSource(
                                     kafkaConsumerSettings,
-                                    Subscriptions.assignmentWithOffset(
-                                            new TopicPartition(topicId.toString(), 0), fromOffset))
-                                    .map(db::process)
+                                    Subscriptions.assignmentWithOffset(fromOffset)
+                            ).map(db::process)
                                     .run(system);
                         });
-        status= Status.RUNNING;
+        status = Status.RUNNING;
         control.whenComplete((control, throwable) -> log.log(Level.FINE, "Consume Completed"));
 
     }
 
-    public void pause(){
-        if(control!=null) {
+    public void pause() {
+        if (control != null) {
             control.thenAccept(c -> destroy());
         }
     }
 
     @Override
     public void resume() {
-        consume(this.consumerId,this.topicId,this.process);
+        consume(this.consumerId, this.topicId);
     }
 
-    public Status getStatus(){
+    public Status getStatus() {
         return status;
     }
 
@@ -147,7 +138,7 @@ public class StreamKafkaConsumer implements KafkaConsumer {
     private void destroy() {
         CoordinatedShutdown cs = CoordinatedShutdown.get(system);
         cs.run(CoordinatedShutdown.unknownReason());
-        status= Status.STOPPED;
+        status = Status.STOPPED;
     }
 
 }

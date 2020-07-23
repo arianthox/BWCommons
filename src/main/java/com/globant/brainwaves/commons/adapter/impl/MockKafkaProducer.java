@@ -3,6 +3,7 @@ package com.globant.brainwaves.commons.adapter.impl;
 
 import akka.Done;
 import com.globant.brainwaves.commons.adapter.KafkaProducer;
+import com.globant.brainwaves.commons.model.TopicID;
 import lombok.extern.java.Log;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -15,27 +16,26 @@ import java.util.function.Consumer;
 public class MockKafkaProducer implements KafkaProducer {
 
 
-
     @Override
-    public void send(final Object obj){
-        send(obj,done -> {
+    public void send(final Object obj) {
+        send(obj, done -> {
             log.fine("Message sent to Mock Broker");
         });
     }
 
     @Override
-    public void send(final Object obj, Consumer<? super Done> action){
+    public void send(final Object obj, Consumer<? super Done> action) {
         action.accept(Done.done());
     }
 
     @Override
-    public void send(String topicId, String strMessage, Consumer<? super Done> action) {
-        action.accept(Done.done());
+    public void send(TopicID topicId, String strMessage) {
+
     }
 
     @Override
-    public void send(String topicId, Object obj, Consumer<? super Done> action) {
-        action.accept(Done.done());
+    public void send(TopicID topicId, Object obj) {
+
     }
 
 }
