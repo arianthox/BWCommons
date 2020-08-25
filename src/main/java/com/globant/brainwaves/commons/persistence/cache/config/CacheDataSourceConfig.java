@@ -1,6 +1,7 @@
 package com.globant.brainwaves.commons.persistence.cache.config;
 
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,9 @@ import java.util.HashMap;
 @Configuration
 @EnableJpaRepositories(basePackages="com.globant.brainwaves.commons.persistence.cache.repository", entityManagerFactoryRef="cacheEntityManager")
 public class CacheDataSourceConfig {
+
+    @Value("${spring.application.name:app}")
+    private String applicationName;
 
     @Bean
     public LocalContainerEntityManagerFactoryBean cacheEntityManager() {
@@ -50,7 +54,7 @@ public class CacheDataSourceConfig {
     public DataSource getCacheDataSource() {
         DataSourceBuilder dataSourceBuilder = DataSourceBuilder.create();
         dataSourceBuilder.driverClassName("org.h2.Driver");
-        dataSourceBuilder.url("jdbc:h2:file:./data/offset");
+        dataSourceBuilder.url(String.format("jdbc:h2:file:./data/%s",applicationName));
         dataSourceBuilder.username("SA");
         dataSourceBuilder.password("");
         return dataSourceBuilder.build();
