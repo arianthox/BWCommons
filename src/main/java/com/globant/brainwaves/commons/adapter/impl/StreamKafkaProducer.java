@@ -50,6 +50,7 @@ public class StreamKafkaProducer implements KafkaProducer {
         system = ActorSystem.create(Behaviors.empty(), "kafka-system-producer");
 
         final Config config = system.settings().config().getConfig("akka.kafka.producer");
+
         kafkaProducerSettings =
                 ProducerSettings.create(config, new StringSerializer(), new StringSerializer())
                         .withBootstrapServers(bootstrapServers);
@@ -68,18 +69,19 @@ public class StreamKafkaProducer implements KafkaProducer {
 
     @Override
     public void send(final Object obj, Consumer<? super Done> action){
-        send(TopicID.DEFAULT.toString(),obj,action);
+        TopicID defaultTopic=TopicID.DEFAULT.setProducerAction(action);
+        send(defaultTopic,obj);
     }
 
     @Override
-    public void send(String topicId, Object obj, Consumer<? super Done> action) {
-        send(topicId,toJson(obj),action);
+    public void send(TopicID topicId, Object obj) {
+        send(topicId,toJson(obj));
     }
 
     @Override
-    public void send(String topicId, String str, Consumer<? super Done> action) {
+    public void send(TopicID topicId, String message) {
         kafkaProducer.send(new ProducerRecord<>(
-                topicId, str),(metadata, exception) -> action.accept(Done.done()));
+                topicId.toString(), message),(metadata, exception) -> topicId.getProducerAction().ifPresent(consumer -> consumer.accept(Done.done())));
     }
 
     @PreDestroy

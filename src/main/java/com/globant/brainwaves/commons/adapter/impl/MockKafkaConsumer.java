@@ -29,14 +29,15 @@ public class MockKafkaConsumer implements KafkaConsumer {
     }
 
     @Override
-    public void consume(TopicID topicId, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+    public void consume(TopicID topicId) {
 
     }
 
     @Override
-    public void consume(ConsumerID consumerId, TopicID topicId, Function<ConsumerRecord<String, String>, CompletionStage<Done>> process) {
+    public void consume(ConsumerID consumerId, TopicID... topicId) {
 
     }
+
 
     @Override
     public void pause() {
